@@ -36,7 +36,7 @@ body:not([data-ph=lobby]){background:var(--vert) url("data:image/svg+xml,%3Csvg 
 .retardateur i{position:absolute;inset:0;background:var(--rouge);transform-origin:right;animation:consume linear both}
 @keyframes consume{to{transform:scaleX(0)}}
 .suite:hover{background:#c92612}.suite:disabled{opacity:.35;cursor:default}
-.etat{position:fixed;left:2.4vw;bottom:3vh;font-size:2vh;opacity:.8}
+.etat{position:fixed;left:50%;transform:translateX(-50%);bottom:4vh;font-size:2vh;opacity:.8}
 body:not([data-ph=lobby]) .etat{color:var(--creme)}
 .accueil{height:100%;display:grid;grid-template-columns:1fr auto;gap:4vw;padding:19vh 5vw 4vh}
 .gauche{min-width:0}
