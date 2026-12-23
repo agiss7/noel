@@ -30,7 +30,29 @@ function lancerEcran() {
     }
     if (finAir - ac.currentTime < 2.5) finAir = jouerAir(ac, fond, AIRS[iAir++ % AIRS.length], Math.max(finAir, ac.currentTime + .1));
   }
-  function reveillerSon() { ac ||= new AudioContext(); ac.resume().then(() => { musique(); etat(); }); }
+  // --- voix du père Noël : elle lit la question, la musique baisse pendant ce temps ---
+  const VOIX = {};
+  let parle = null, finVoix = 0;
+  async function chargerVoix() { // chargées dès le premier clic, pour être prêtes avant la partie
+    QUESTIONS.forEach(async (q, i) => { if (q.voix && !VOIX[i]) try { VOIX[i] = await ac.decodeAudioData(await (await fetch(q.voix)).arrayBuffer()); } catch {} });
+  }
+  const volumeFond = (v, d) => fond?.gain.setTargetAtTime(muet ? 0 : v, ac.currentTime, d);
+  function lireQuestion() {
+    taire();
+    if (!ac || ac.state != "running" || !VOIX[S.qi]) return;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = VOIX[S.qi]; g.gain.value = muet ? 0 : 1; src.connect(g).connect(ac.destination);
+    src.start(ac.currentTime + .5); // laisse passer le « ding » d'annonce
+    parle = { src, g, fin: Date.now() + 500 + src.buffer.duration * 1000 };
+    volumeFond(VOLUME * .22, .15);
+  }
+  function taire() {
+    if (!parle) return;
+    const { src, g } = parle; parle = null;
+    g.gain.setTargetAtTime(0, ac.currentTime, .04); src.stop(ac.currentTime + .25);
+    volumeFond(VOLUME, .5);
+  }
+  function reveillerSon() { ac ||= new AudioContext(); ac.resume().then(() => { musique(); chargerVoix(); etat(); }); }
 
   // --- réseau ---
   function publier() {
@@ -58,8 +80,8 @@ function lancerEcran() {
 
   // --- déroulé ---
   function aller(ph) {
-    S.ph = ph; S.t0 = Date.now(); dernierTic = 0;
-    if (ph == "ask") { S.rep = {}; son(523); son(784, .15); }
+    S.ph = ph; S.t0 = Date.now(); dernierTic = 0; taire();
+    if (ph == "ask") { S.rep = {}; son(523); son(784, .15); lireQuestion(); }
     if (ph == "rev") {
       for (const id of ids()) { const r = S.rep[id], j = S.J[id]; j.pts = r?.a === Q().ok ? 500 + Math.round(500 * Math.max(0, 1 - r.ms / duree)) : 0; j.score += j.pts; }
       [523, 659, 784, 1047].forEach((f, i) => son(f, i * .1, .8));
@@ -75,7 +97,8 @@ function lancerEcran() {
   }
   setInterval(() => {
     const e = Date.now() - S.t0;
-    if (S.ph == "ask" && e >= SECONDES_LECTURE * 1000) aller("q");
+    if (parle && Date.now() > parle.fin) { finVoix = Date.now(); taire(); }
+    if (S.ph == "ask" && !parle && e >= SECONDES_LECTURE * 1000 && Date.now() - finVoix >= SECONDES_APRES_VOIX * 1000) aller("q");
     if (S.ph == "q") {
       const r = Math.ceil((duree - e) / 1000), s = document.querySelector(".secondes");
       if (s) s.textContent = Math.max(0, r);
@@ -147,7 +170,7 @@ function lancerEcran() {
   });
   document.addEventListener("keydown", ev => {
     reveillerSon();
-    if (ev.key == "m") { muet = !muet; fond?.gain.setTargetAtTime(muet ? 0 : VOLUME, ac.currentTime, .1); }
+    if (ev.key == "m") { muet = !muet; volumeFond(parle ? VOLUME * .22 : VOLUME, .1); parle?.g.gain.setTargetAtTime(muet ? 0 : 1, ac.currentTime, .05); }
     if (ev.key == "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     if (S.ph != "end" && [" ", "Enter", "ArrowRight", "PageDown"].includes(ev.key)) { ev.preventDefault(); if (!ev.repeat) suite(); }
   });
