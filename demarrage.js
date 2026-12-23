@@ -1,7 +1,9 @@
 const codeLien = location.hash.slice(1).toUpperCase();
 if (/^[A-Z0-9]{5}$/.test(codeLien)) lancerTelephone(codeLien);
 else if (matchMedia("(pointer:coarse) and (max-width:900px)").matches) demanderCode();
-else lancerEcran();
+else { // les réponses ne sont chargées que sur l'ordinateur, jamais sur les téléphones
+  const s = document.createElement("script"); s.src = "questions.js"; s.onload = lancerEcran; document.body.append(s);
+}
 addEventListener("hashchange", () => location.reload());
 
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
@@ -16,3 +18,16 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
     requestAnimationFrame(pas);
   });
 }
+
+// Pas de zoom : Safari ignore la balise viewport, il faut bloquer les gestes un par un.
+const stop = e => e.preventDefault(), actif = { passive: false };
+for (const g of ["gesturestart", "gesturechange", "gestureend", "dblclick"]) document.addEventListener(g, stop, actif);
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) stop(e); }, actif);
+addEventListener("wheel", e => { if (e.ctrlKey || e.metaKey) stop(e); }, actif);
+
+// Bloque clic droit et raccourcis d'inspection et de zoom. Dissuasif seulement : le menu du navigateur reste accessible.
+document.addEventListener("contextmenu", stop);
+addEventListener("keydown", e => {
+  const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (e.key == "F12" || c && ["+", "-", "=", "0", "u", "s"].includes(k) || c && (e.shiftKey || e.altKey) && ["KeyI", "KeyJ", "KeyC", "KeyK", "KeyU"].includes(e.code)) { stop(e); e.stopImmediatePropagation(); }
+}, true);

@@ -2,7 +2,8 @@
 @font-face{font-family:Texte;src:url(texte.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{--creme:#fff4e0;--encre:#22140f;--rouge:#e8321e;--vert:#0b4a38;--sapin:#1f8a55;--rose:#ffb3d1;--ciel:#9cc7f9;--moutarde:#f2ae2a;--kraft:#dcb98a}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,label,input{touch-action:manipulation}
 body{font-family:Texte,system-ui,sans-serif;font-weight:600;color:var(--encre);background:var(--creme);overflow:hidden}
 h1{font-family:Titre,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;white-space:pre-line}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
