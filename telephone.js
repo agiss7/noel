@@ -34,8 +34,8 @@ function lancerTelephone(code) {
       app.innerHTML = `<section class="jeu"><h1>${esc(E.q)}</h1><div class="sucre"><i style="animation-duration:${E.duree}ms;animation-delay:-${E.duree - E.reste}ms"></i></div><div class="boutons ${E.r.length > 4 ? "noms" : ""}">${E.r.map((t, i) => `<button class="p${i % 4}" data-a="${i}"><span><b>${"ABCDEFGHIJKLMN"[i]}</b>${esc(t)}</span></button>`).join("")}</div></section>`;
       app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { choix = { qi: E.qi, a: +b.dataset.a }; navigator.vibrate?.(30); envoyer({ t: "rep", id: moi.id, ...choix }); dessiner(); });
     }
-    else if (E.ph == "rev") j[2] ? message(`+${j[2]} points`, `Tu es ${place(j[3])}.`, "bon") : message(j[1] < 0 ? "Trop tard !" : "Raté !", `C'était : ${esc(E.r[E.ok])}`, "rate");
-    else if (E.ph == "board") message(`Tu es ${place(j[3])}`, `${j[0]} points`);
+    else if (E.ph == "rev") j[2] ? message(`+${j[2]} points`, "Bien vu !", "bon") : message(j[1] < 0 ? "Trop tard !" : "Raté !", `C'était : ${esc(E.r[E.ok])}`, "rate");
+    else if (!fin) { message("C'est fini !", "Regarde l'écran, le podium arrive…"); setTimeout(() => { fin = 1; cle = ""; dessiner(); }, 4500); }
     else message(j[3] == 1 ? "Tu as gagné !" : `Tu finis ${place(j[3])}`, `${j[0]} points`, j[3] == 1 ? "bon" : "");
   }
   dessiner();
@@ -49,7 +49,7 @@ function lancerTelephone(code) {
     const j = dedans();
     if (moi && !j) envoyer({ t: "join", ...moi });
     else if (j && E.ph == "q" && choix?.qi == E.qi && j[1] < 0) envoyer({ t: "rep", id: moi.id, ...choix });
-    if (E?.ph == "lobby") choix = null;
+    if (E?.ph == "lobby") { choix = null; fin = 0; }
     if (!vu && Date.now() - debut > 12000) alerte("Aucune partie trouvée avec ce code. L'écran est bien allumé ?");
     else if (vu && Date.now() - vu > 7000) alerte("Connexion perdue, on réessaie…");
   }, 1200);

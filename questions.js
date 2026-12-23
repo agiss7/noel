@@ -1,6 +1,8 @@
+// \n dans un texte = aller à la ligne.
 // Pour changer une question : q = la question, r = les réponses, ok = numéro de la bonne réponse (on compte à partir de 0).
 const SECONDES_LECTURE = 5;
 const SECONDES_REPONSE = 30;
+const SECONDES_REVELATION = 10;
 const QUESTIONS = [
   { q: "À 21 h, que dit papy ?",
     r: ["Encore un petit dernier", "Qui veut jouer ?", "Au nüf ìns Bett !", "Je fais la vaisselle"], ok: 2 },
@@ -12,7 +14,7 @@ const QUESTIONS = [
     r: ["Un grand tatouage « Peace, man »", "Se laisser pousser les cheveux", "Une crête verte", "Une permanente chez la coiffeuse de mamie"], ok: 1 },
   { q: "Le plus mauvais perdant aux jeux de société ?",
     r: ["Papy", "Mamie", "Francis", "Alain", "Élodie", "Jean-Marc", "Anne-Laure", "Joanne", "Andréa", "Violette", "Basile", "Rose", "Chloé", "Clément"], ok: 5 },
-  { q: "Clément à table, ados ou grands ? Mais en fait, il a quel âge ?",
+  { q: "Clément à table, ado ou adulte ?\nMais en fait, il a quel âge ?",
     r: ["17 ans, il fait les blocus avec Basile", "23 ans, il veut une voiture de kéké", "24 ans : pas de voiture, mais un taf qui paie ses voyages", "30 ans, il parle déjà de sa retraite"], ok: 2 },
   { q: "Basile au volant, on prévoit quoi ?",
     r: ["Un chapelet béni à Lourdes, offert par mamie", "Un casque intégral", "Un testament à jour", "Un sac à vomi par passager"], ok: 0 },
