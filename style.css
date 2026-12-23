@@ -58,7 +58,7 @@ body:not([data-ph=lobby]) .etat{color:var(--creme)}
 .annonce .numero{font-size:3.4vh;color:var(--moutarde);margin-bottom:3vh}
 .annonce h1{font-size:min(13vh,7.4vw);animation:pop .5s cubic-bezier(.2,1.3,.4,1)}
 .question{height:100%;display:flex;flex-direction:column;padding:4vh 4vw 3vh;color:var(--creme)}
-.question header{min-height:15vh;display:grid;place-items:center;text-align:center}
+.question header{padding:0 5vw;min-height:15vh;display:grid;place-items:center;text-align:center}
 .question h1{font-size:min(7vh,4.2vw)}.question h1.long{font-size:min(5.6vh,3.3vw);line-height:1.15}.annonce h1.long{font-size:min(10vh,5.6vw)}
 .mesure{display:flex;align-items:center;gap:1.6vw;height:4.4vh;margin:1vh 0 5.5vh}
 .mesure .sucre{flex:1;height:2.8vh}.fini .mesure{visibility:hidden}
@@ -71,16 +71,14 @@ body:not([data-ph=lobby]) .etat{color:var(--creme)}
 .etiquette{position:relative;flex:1;min-width:0;background:var(--creme);border-radius:1.2vh;padding:1.6vh 1.4vw;display:flex;align-items:center;gap:1.2vw;font-size:min(3.9vh,2.15vw);line-height:1.15}
 .etiquette span{text-wrap:balance}
 .etiquette b{font:400 1.35em Titre;color:var(--rouge)}
-/* chaque votant est une case qui peut rétrécir : s'il manque de la place, les pastilles se chevauchent */
-.votes{position:absolute;left:1vw;right:1vw;bottom:-2.6vh;display:flex;justify-content:flex-end;gap:.4vw;z-index:2}
-.votes i{display:block;font-style:normal;flex:0 0 auto}
-.votes span{display:flex;align-items:center;gap:.3vw;width:max-content;background:var(--kraft);border-radius:99px;padding:.3vh .8vw .3vh .3vw;font-size:2vh;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
-.votes em{font-style:normal}.votes .perso{width:3.6vh}
-.beaucoup em{display:none}.beaucoup span{padding:.4vh;box-shadow:0 0 0 .3vh var(--creme)}.beaucoup .perso{width:4vh}
-.beaucoup i{flex:0 1 auto;min-width:0}.beaucoup i:last-child{flex-shrink:0}
-.fini .paquets:not(.noms) .etiquette{transform:translateY(-1vh)}
-.rate{opacity:.42;transform:scale(.96)}
-.bon{transform:scale(1.03);z-index:2}
+/* à la révélation, la réponse remonte et les personnages s'alignent dessous, dans la case ; s'ils sont trop nombreux ils se chevauchent */
+.votes{position:absolute;left:1vw;right:1vw;bottom:.9vh;display:flex;justify-content:center;gap:.4vw;z-index:2}
+.votes i{display:block;flex:0 1 auto;min-width:0}.votes i:last-child{flex-shrink:0}
+.votes span{display:block;width:max-content;background:var(--kraft);border-radius:99px;padding:.4vh;box-shadow:0 0 0 .3vh var(--creme);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.votes .perso{width:3.9vh}
+.fini .cadeau{padding-top:.8vh;padding-bottom:6.6vh}.fini .paquets:not(.noms) .etiquette{padding-block:1vh}
+.cadeau.rate{opacity:.42;transform:scale(.96)}
+.cadeau.bon{transform:scale(1.03);z-index:2}
 .cadeau.bon{animation:secoue .5s}
 .cadeau.bon .noeud{transform:translateY(-14vh) rotate(-35deg);opacity:0}
 .cadeau.bon .etiquette{outline:.7vh solid var(--moutarde)}
@@ -91,8 +89,8 @@ body:not([data-ph=lobby]) .etat{color:var(--creme)}
 .noms .ruban,.noms .noeud,.noms .etiquette b{display:none}
 .noms .etiquette{justify-content:center;font-size:min(3.4vh,1.75vw);padding:2vh .3vw}
 .noms .votes{left:.5vw;right:.5vw;bottom:.8vh;flex-wrap:wrap;justify-content:center;gap:.5vh}.noms .votes i{flex:none}
-.noms .votes em{display:none}.noms .votes span{padding:.25vh;box-shadow:none}.noms .votes .perso{width:2.9vh}
-.fini .noms .cadeau{align-items:flex-start}
+.noms .votes span{padding:.25vh;box-shadow:none}.noms .votes .perso{width:min(2.9vh,1.65vw)}
+.fini .noms .cadeau{align-items:flex-start;padding:1.4vh .8vw}
 .tableau{padding:6vh 6vw 16vh;color:var(--creme)}
 .tableau h2{font:400 6vh Titre;margin-bottom:3vh;text-align:center}
 .tableau ol{list-style:none;padding:0;display:grid;gap:1.4vh;width:min(100%,58vw);margin:0 auto}
@@ -117,25 +115,29 @@ body:not([data-ph=lobby]) .etat{color:var(--creme)}
 .bloc b{font:400 6vh/1.2 Titre;color:var(--rouge);border-radius:1vh 1vh 0 0}.bloc small{font-size:2.4vh;padding:.4vh 1vw}
 
 /* ---------- téléphone ---------- */
-.tel{overflow:auto;font-size:18px}
-.tel #app{min-height:100dvh;height:auto;display:flex;flex-direction:column}
-.tel[data-ph=q] #neige{display:none}.tel #app{overflow-x:clip}.tel .guirlande{width:210%}
-.entree{padding:4px 20px 28px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px;margin:auto}
-.entree h1{font-size:32px;color:var(--vert);margin-bottom:8px}
-.entree>input{font:inherit;font-size:22px;padding:13px 16px;border-radius:12px;border:3px solid var(--vert);background:#fff;color:var(--encre);width:100%}
+.tel{position:fixed;inset:0;font-size:18px;overscroll-behavior:none}
+.tel #app{height:100%;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:none}
+html:has(.tel){background:var(--vert)}html:has(.tel[data-ph=lobby]){background:var(--creme)}
+html:has(.tel[data-res=perdu]){background:#c4240f}html:has(.tel[data-res=bon]){background:var(--sapin)}
+body.tel.tel[data-res=perdu][data-ph]{background:#c4240f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23d63a24' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M40 18v44M18 40h44M25 25l30 30M55 25 25 55M120 92l16 22h-9l14 20h-42l14-20h-9zM120 134v10'/%3E%3C/svg%3E")}
+body.tel.tel[data-res=bon][data-ph]{background:var(--sapin) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%232a9a62' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M40 18v44M18 40h44M25 25l30 30M55 25 25 55M120 92l16 22h-9l14 20h-42l14-20h-9zM120 134v10'/%3E%3C/svg%3E")}
+.tel[data-ph=q] #neige{display:none}.tel #app{overflow-x:hidden}.tel .guirlande{width:100%;height:min(21vw,110px);overflow:hidden}
+.tel .guirlande{flex:none}
+.entree{flex:1;min-height:0;justify-content:center;padding:4px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(5px,1.2dvh,10px);width:100%;max-width:460px;margin:0 auto}
+.entree h1{font-size:clamp(24px,4.6dvh,34px);color:var(--vert);margin-bottom:.6dvh}
+.entree>input{font:inherit;font-size:22px;padding:clamp(7px,1.5dvh,13px) 16px;border-radius:12px;border:3px solid var(--vert);background:#fff;color:var(--encre);width:100%}
 #code{text-transform:uppercase;letter-spacing:.2em;text-align:center}
-fieldset{border:0;padding:0;margin-top:6px}legend{padding:0;margin-bottom:8px}
-.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.choix label{position:relative;padding:11px 20%;border-radius:16px;background:#fff;border:4px solid transparent}
-.choix .perso{width:100%}
+fieldset{border:0;padding:0;min-width:0}legend{padding:0;margin-bottom:6px}
+.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,1.1dvh,10px)}
+.choix label{position:relative;display:grid;place-items:center;padding:clamp(3px,1dvh,11px);border-radius:16px;background:#fff;border:4px solid transparent}
+.choix .perso{width:auto;height:clamp(40px,9.6dvh,86px)}
 .choix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .choix label:has(:checked){border-color:var(--rouge);background:var(--rose)}
 .choix label:has(:focus-visible){outline:4px solid var(--ciel)}
-.entree button{background:var(--rouge);color:#fff;font-size:22px;padding:15px;border-radius:99px;margin-top:8px}
+.entree button{background:var(--rouge);color:#fff;font-size:22px;padding:clamp(9px,1.7dvh,15px);border-radius:99px;margin-top:.6dvh}
 .attente{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;color:var(--creme)}
 [data-ph=lobby] .attente{color:var(--vert)}
 .attente .perso{width:150px;margin-bottom:10px}.attente h1{font-size:38px}.attente p{font-size:21px;line-height:1.3;max-width:19em}
-.attente.bon{background:var(--sapin)}.attente.rate{background:#b3220f}
 .attente.bon .perso{animation:saute .5s 3 alternate}@keyframes saute{to{transform:translateY(-22px)}}
 .jeu{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 14px max(16px,env(safe-area-inset-bottom));color:var(--creme)}
 .jeu h1{font-size:23px;text-align:center}
@@ -147,7 +149,33 @@ fieldset{border:0;padding:0;margin-top:6px}legend{padding:0;margin-bottom:8px}
 .boutons button:active{transform:scale(.97)}
 .boutons.noms{grid-template-columns:1fr 1fr;gap:8px}.noms button{padding:7px}.boutons.noms b{display:none}.boutons.noms span{justify-content:center;padding:9px 4px}
 @media (max-height:700px){.jeu{gap:8px;padding-top:10px}.jeu h1{font-size:19px}.boutons{gap:8px}.boutons button{padding:7px}.boutons span{font-size:16.5px;padding:7px 11px}.boutons.noms{gap:6px}.boutons.noms button{padding:5px}.boutons.noms span{padding:7px 3px}}
+@media (max-height:500px){.jeu{gap:6px}.jeu h1{font-size:16.5px}.boutons{gap:5px}.boutons button{padding:4px}.boutons span{font-size:14.5px;padding:5px 9px;line-height:1.12}.boutons b{font-size:20px}}
 .alerte{position:fixed;left:12px;right:12px;bottom:12px;background:var(--moutarde);color:var(--encre);padding:12px 16px;border-radius:12px;text-align:center;z-index:9}
+/* personnages qui se cassent */
+.casse{animation:tremble .45s linear}
+@keyframes tremble{20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(7px) rotate(3deg)}60%{transform:translateX(-6px) rotate(-2deg)}80%{transform:translateX(5px) rotate(2deg)}}
+.casse .k{transform-box:view-box;animation:.9s .45s cubic-bezier(.5,0,.6,1) both}
+.casse .tete{transform-origin:50px 40px;animation-name:tete}@keyframes tete{45%{transform:translate(20px,4px) rotate(45deg)}75%{transform:translate(37px,40px) rotate(105deg)}87%{transform:translate(39px,34px) rotate(112deg)}to{transform:translate(41px,40px) rotate(118deg)}}
+.casse .bois1{transform-origin:22px 16px;animation-name:bois1}@keyframes bois1{30%{transform:translate(-6px,-6px) rotate(-25deg)}80%{transform:translate(-12px,74px) rotate(-120deg)}90%{transform:translate(-13px,69px) rotate(-124deg)}to{transform:translate(-13px,74px) rotate(-128deg)}}
+.casse .bois2{transform-origin:67px 28px;animation-name:bois2}@keyframes bois2{45%{transform:translate(8px,2px) rotate(75deg)}65%{transform:translate(8px,2px) rotate(42deg)}82%{transform:translate(8px,2px) rotate(62deg)}to{transform:translate(8px,2px) rotate(55deg)}}
+.casse .etoile{transform-origin:50px 10px;animation-name:etoile}@keyframes etoile{30%{transform:translate(16px,-6px) rotate(60deg)}80%{transform:translate(39px,78px) rotate(200deg)}90%{transform:translate(41px,72px) rotate(215deg)}to{transform:translate(42px,78px) rotate(230deg)}}
+.casse .arbre{transform-origin:50px 95px;animation-name:arbre}@keyframes arbre{60%{transform:rotate(-20deg)}80%{transform:rotate(-13deg)}to{transform:rotate(-16deg)}}
+.casse .bonnet{transform-origin:50px 30px;animation-name:bonnet}@keyframes bonnet{35%{transform:translate(12px,-12px) rotate(25deg)}80%{transform:translate(38px,30px) rotate(75deg)}90%{transform:translate(39px,25px) rotate(80deg)}to{transform:translate(40px,30px) rotate(82deg)}}
+.casse .chute{transform-origin:50px 80px;animation-name:chute}@keyframes chute{60%{transform:translate(0,2px) rotate(-96deg)}78%{transform:translate(0,2px) rotate(-82deg)}to{transform:translate(0,2px) rotate(-90deg)}}
+.casse .bonnet2{transform-origin:50px 20px;animation-name:bonnet2}@keyframes bonnet2{35%{transform:translate(20px,-12px) rotate(35deg)}80%{transform:translate(34px,64px) rotate(14deg)}90%{transform:translate(35px,59px) rotate(8deg)}to{transform:translate(35px,64px) rotate(6deg)}}
+.casse .couvercle{transform-origin:50px 36px;animation-name:couvercle}@keyframes couvercle{35%{transform:translate(4px,-24px) rotate(-12deg)}80%{transform:translate(34px,24px) rotate(62deg)}90%{transform:translate(35px,20px) rotate(58deg)}to{transform:translate(35px,24px) rotate(62deg)}}
+.casse .boite{transform-origin:50px 92px;animation-name:boite}@keyframes boite{70%{transform:scale(1.12,.62) skewX(-6deg)}to{transform:scale(1.08,.72) skewX(-6deg)}}
+.casse .moitie-haut{transform-origin:50px 40px;animation-name:moitieh}@keyframes moitieh{40%{transform:translate(8px,-8px) rotate(14deg)}80%{transform:translate(26px,32px) rotate(64deg)}90%{transform:translate(27px,28px) rotate(60deg)}to{transform:translate(28px,32px) rotate(65deg)}}
+.casse .moitie-bas{transform-origin:50px 92px;animation-name:moitieb}@keyframes moitieb{50%{transform:rotate(-12deg) translateX(-4px)}to{transform:rotate(-9deg) translateX(-6px)}}
+/* réglage du volume, en haut à droite de l'écran */
+.volume{position:fixed;top:2.6vh;right:1.6vw;z-index:5;display:flex;align-items:center;gap:.8vw}
+.haut-parleur{width:6vh;height:6vh;min-width:40px;min-height:40px;padding:1.3vh;border-radius:50%;background:var(--creme);color:var(--vert);box-shadow:0 0 0 .3vh var(--vert)}
+.haut-parleur svg{display:block;width:100%;height:100%}
+.curseur{display:flex;align-items:center;gap:1vw;background:var(--creme);color:var(--vert);border-radius:99px;padding:1.5vh 1.4vw;font-size:2.2vh;box-shadow:0 0 0 .3vh var(--vert)}
+.curseur[hidden]{display:none}.curseur output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.curseur input{appearance:none;width:18vw;height:1.6vh;border-radius:99px;margin:0;cursor:pointer;touch-action:none;background:linear-gradient(90deg,var(--rouge) var(--v),#0b4a3833 var(--v))}
+.curseur input::-webkit-slider-thumb{appearance:none;width:3.2vh;height:3.2vh;border-radius:50%;background:var(--rouge);border:.4vh solid #fff;box-shadow:0 0 0 .2vh var(--vert)}
+.curseur input::-moz-range-thumb{width:2.6vh;height:2.6vh;border-radius:50%;background:var(--rouge);border:.4vh solid #fff}
 @media (prefers-reduced-motion:reduce){*:not(.sucre i,.retardateur i){animation:none!important;transition:none!important}}
 
 /* traîneau de l'accueil */

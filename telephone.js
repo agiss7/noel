@@ -16,7 +16,12 @@ function lancerTelephone(code) {
       garderAllume(); envoyer({ t: "join", ...moi }); dessiner();
     };
   }
-  const message = (t, s = "", c = "") => { app.innerHTML = `<section class="attente ${c}">${perso(moi.av)}<h1>${t}</h1><p>${s}</p></section>`; };
+  const message = (t, s = "", c = "") => { fondEcran(c); app.innerHTML = `<section class="attente ${c}">${(c == "perdu" ? persoCasse : perso)(moi.av)}<h1>${t}</h1><p>${s}</p></section>`; };
+  // Le fond de toute la page change, barres du navigateur comprises.
+  function fondEcran(c = "") {
+    document.body.dataset.res = c;
+    document.querySelector("[name=theme-color]").content = { perdu: "#c4240f", bon: "#1f8a55" }[c] || (document.body.dataset.ph == "lobby" ? "#fff4e0" : "#0b4a38");
+  }
   const place = r => r == 1 ? "1er" : r + "e";
 
   function dessiner() {
@@ -24,6 +29,7 @@ function lancerTelephone(code) {
     const j = dedans(), k = !moi ? "form" : !j ? "entre" : [E.ph, E.qi, j[1], choix?.qi == E.qi ? choix.a : -1].join();
     if (k == cle) return; cle = k;
     document.body.dataset.ph = moi && j ? E.ph : "lobby";
+    fondEcran();
     if (!moi) return formulaire();
     if (!j) return message("On te cherche une place…", `Partie ${esc(code)}`);
     const donne = j[1] >= 0 ? j[1] : choix?.qi == E.qi ? choix.a : -1;
@@ -34,7 +40,7 @@ function lancerTelephone(code) {
       app.innerHTML = `<section class="jeu"><h1>${esc(E.q)}</h1><div class="sucre"><i style="animation-duration:${E.duree}ms;animation-delay:-${E.duree - E.reste}ms"></i></div><div class="boutons ${E.r.length > 4 ? "noms" : ""}">${E.r.map((t, i) => `<button class="p${i % 4}" data-a="${i}"><span><b>${"ABCDEFGHIJKLMN"[i]}</b>${esc(t)}</span></button>`).join("")}</div></section>`;
       app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { choix = { qi: E.qi, a: +b.dataset.a }; navigator.vibrate?.(30); envoyer({ t: "rep", id: moi.id, ...choix }); dessiner(); });
     }
-    else if (E.ph == "rev") j[2] ? message(`+${j[2]} points`, "Bien vu !", "bon") : message(j[1] < 0 ? "Trop tard !" : "Raté !", `C'était : ${esc(E.r[E.ok])}`, "rate");
+    else if (E.ph == "rev") j[2] ? message(`+${j[2]} points`, "Bien vu !", "bon") : message(j[1] < 0 ? "Trop tard !" : "Raté !", `C'était : ${esc(E.r[E.ok])}`, "perdu");
     else if (!fin) { message("C'est fini !", "Regarde l'écran, le podium arrive…"); setTimeout(() => { fin = 1; cle = ""; dessiner(); }, 4500); }
     else message(j[3] == 1 ? "Tu as gagné !" : `Tu finis ${place(j[3])}`, `${j[0]} points`, j[3] == 1 ? "bon" : "");
   }

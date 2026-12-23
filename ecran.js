@@ -3,19 +3,37 @@ function lancerEcran() {
   const app = document.getElementById("app"), ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const neuf = () => ({ code: [...crypto.getRandomValues(new Uint8Array(5))].map(b => ALPHA[b % 32]).join(""), ph: "lobby", qi: 0, t0: 0, J: {}, rep: {}, exclus: [] });
   let S; try { S = JSON.parse(sessionStorage.getItem("noel")); } catch {} S ||= neuf();
-  let seq = 0, envoyer = () => {}, dernierEnvoi = 0, muet = false, VOLUME = .8, dernierTic = 0, relais = 0;
+  let seq = 0, envoyer = () => {}, dernierEnvoi = 0, VOLUME = .8, dernierTic = 0, relais = 0;
   const lien = location.origin + location.pathname + location.search + "#" + S.code;
   const Q = () => QUESTIONS[S.qi], ids = () => Object.keys(S.J), duree = SECONDES_REPONSE * 1000;
   const classement = () => ids().sort((a, b) => S.J[b].score - S.J[a].score);
   const rang = id => 1 + ids().filter(x => S.J[x].score > S.J[id].score).length;
 
   // --- sons ---
-  let ac;
+  let ac, sortie, volume = 50, avantMuet = 50;
+  try { const v = localStorage.getItem("noel-volume"); if (v != null && +v >= 0 && +v <= 100) volume = +v; } catch {}
+  const gainVolume = () => 2.8 * (volume / 100) ** 1.5; // 50 = volume d'origine, 100 = presque trois fois plus
+  const reglage = document.createElement("div"); reglage.className = "volume";
+  const ICONE = v => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${v == 0 ? `<path d="m17 9.5 5 5m0-5-5 5"/>` : `<path d="M16.5 9a4 4 0 0 1 0 6"/>${v > 50 ? `<path d="M19 6.5a8 8 0 0 1 0 11"/>` : ""}`}</svg>`;
+  reglage.innerHTML = `<div class="curseur" id="curseur" hidden><input type="range" min="0" max="100" aria-label="Volume du son"><output></output></div><button class="haut-parleur" aria-label="Régler le volume" aria-expanded="false" aria-controls="curseur"></button>`;
+  document.body.append(reglage);
+  const curseur = reglage.querySelector(".curseur"), barre = reglage.querySelector("input"), hp = reglage.querySelector("button");
+  function reglerVolume(v) {
+    volume = Math.round(v); if (volume) avantMuet = volume;
+    barre.value = volume; barre.style.setProperty("--v", volume + "%"); reglage.querySelector("output").textContent = volume + " %"; hp.innerHTML = ICONE(volume);
+    sortie?.gain.setTargetAtTime(gainVolume(), ac.currentTime, .03);
+    try { localStorage.setItem("noel-volume", volume); } catch {}
+  }
+  function ouvrirVolume(o) { curseur.hidden = !o; hp.setAttribute("aria-expanded", o); }
+  barre.oninput = () => reglerVolume(+barre.value);
+  barre.onchange = () => barre.blur(); // rend la barre d'espace au quiz
+  hp.onclick = () => ouvrirVolume(curseur.hidden);
+  reglerVolume(volume);
   const son = (f, quand = 0, d = .5, v = .12) => {
-    if (muet || !ac) return;
+    if (!ac) return;
     for (const [m, g] of [[1, 1], [2.76, .35], [5.4, .12]]) {
       const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime + quand;
-      o.frequency.value = f * m; o.connect(a).connect(ac.destination);
+      o.frequency.value = f * m; o.connect(a).connect(sortie);
       a.gain.setValueAtTime(v * g, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d);
     }
   };
@@ -25,34 +43,17 @@ function lancerEcran() {
     if (!ac || ac.state != "running") return;
     if (depuis != null || !fond) {
       const vieux = fond; if (vieux) { vieux.gain.setTargetAtTime(0, ac.currentTime, .15); setTimeout(() => vieux.disconnect(), 1500); }
-      fond = ac.createGain(); fond.gain.value = muet ? 0 : VOLUME; fond.connect(ac.destination);
+      fond = ac.createGain(); fond.gain.value = VOLUME; fond.connect(sortie);
       iAir = depuis ?? 0; finAir = ac.currentTime + .3;
     }
     if (finAir - ac.currentTime < 2.5) finAir = jouerAir(ac, fond, AIRS[iAir++ % AIRS.length], Math.max(finAir, ac.currentTime + .1));
   }
-  // --- voix du père Noël : elle lit la question, la musique baisse pendant ce temps ---
-  const VOIX = {};
-  let parle = null, finVoix = 0;
-  async function chargerVoix() { // chargées dès le premier clic, pour être prêtes avant la partie
-    QUESTIONS.forEach(async (q, i) => { if (q.voix && !VOIX[i]) try { VOIX[i] = await ac.decodeAudioData(await (await fetch(q.voix)).arrayBuffer()); } catch {} });
-  }
-  const volumeFond = (v, d) => fond?.gain.setTargetAtTime(muet ? 0 : v, ac.currentTime, d);
-  function lireQuestion() {
-    taire();
-    if (!ac || ac.state != "running" || !VOIX[S.qi]) return;
-    const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = VOIX[S.qi]; g.gain.value = muet ? 0 : 1; src.connect(g).connect(ac.destination);
-    src.start(ac.currentTime + .5); // laisse passer le « ding » d'annonce
-    parle = { src, g, fin: Date.now() + 500 + src.buffer.duration * 1000 };
-    volumeFond(VOLUME * .22, .15);
-  }
-  function taire() {
-    if (!parle) return;
-    const { src, g } = parle; parle = null;
-    g.gain.setTargetAtTime(0, ac.currentTime, .04); src.stop(ac.currentTime + .25);
-    volumeFond(VOLUME, .5);
-  }
-  function reveillerSon() { ac ||= new AudioContext(); ac.resume().then(() => { musique(); chargerVoix(); etat(); }); }
+  function reveillerSon() {
+    if (!ac) {
+      ac = new AudioContext(); sortie = ac.createGain(); sortie.gain.value = gainVolume();
+      sortie.connect(ac.createDynamicsCompressor()).connect(ac.destination); // évite la saturation à pleine puissance
+    }
+    ac.resume().then(() => { musique(); etat(); }); }
 
   // --- réseau ---
   function publier() {
@@ -80,8 +81,8 @@ function lancerEcran() {
 
   // --- déroulé ---
   function aller(ph) {
-    S.ph = ph; S.t0 = Date.now(); dernierTic = 0; taire();
-    if (ph == "ask") { S.rep = {}; son(523); son(784, .15); lireQuestion(); }
+    S.ph = ph; S.t0 = Date.now(); dernierTic = 0;
+    if (ph == "ask") { S.rep = {}; son(523); son(784, .15); }
     if (ph == "rev") {
       for (const id of ids()) { const r = S.rep[id], j = S.J[id]; j.pts = r?.a === Q().ok ? 500 + Math.round(500 * Math.max(0, 1 - r.ms / duree)) : 0; j.score += j.pts; }
       [523, 659, 784, 1047].forEach((f, i) => son(f, i * .1, .8));
@@ -97,8 +98,7 @@ function lancerEcran() {
   }
   setInterval(() => {
     const e = Date.now() - S.t0;
-    if (parle && Date.now() > parle.fin) { finVoix = Date.now(); taire(); }
-    if (S.ph == "ask" && !parle && e >= SECONDES_LECTURE * 1000 && Date.now() - finVoix >= SECONDES_APRES_VOIX * 1000) aller("q");
+    if (S.ph == "ask" && e >= SECONDES_LECTURE * 1000) aller("q");
     if (S.ph == "q") {
       const r = Math.ceil((duree - e) / 1000), s = document.querySelector(".secondes");
       if (s) s.textContent = Math.max(0, r);
@@ -142,9 +142,8 @@ function lancerEcran() {
         document.querySelector(".secondes").textContent = "";
         document.querySelectorAll(".cadeau").forEach(c => {
           const i = +c.dataset.i; c.classList.add(i == Q().ok ? "bon" : "rate");
-          c.querySelector(".votes").innerHTML = ids().filter(id => S.rep[id]?.a === i).map(id => `<i><span title="${esc(S.J[id].nom)}">${perso(S.J[id].av)}<em>${esc(S.J[id].nom)}</em></span></i>`).join("");
+          c.querySelector(".votes").innerHTML = ids().filter(id => S.rep[id]?.a === i).map(id => `<i><span>${perso(S.J[id].av)}</span></i>`).join("");
         });
-        document.querySelectorAll(".votes").forEach(v => v.classList.toggle("beaucoup", [...v.children].reduce((l, e) => l + e.offsetWidth + innerWidth * .004, 0) > v.clientWidth));
         const b = ids().filter(id => S.J[id].pts > 0).length;
         document.querySelector(".compteur").textContent = b == 0 ? "Personne. La honte est collective." : b == ids().length ? "Tout le monde a bon !" : `${b} sur ${ids().length} ont bon`;
         const b2 = document.querySelector("[data-suite]");
@@ -163,6 +162,7 @@ function lancerEcran() {
   function etat() { const e = document.querySelector(".etat"); if (e) e.textContent = !relais ? "Connexion en cours…" : ac?.state != "running" ? "Clique n'importe où pour lancer la musique" : ""; }
   document.addEventListener("click", ev => {
     reveillerSon();
+    if (!ev.target.closest(".volume")) ouvrirVolume(false);
     const b = ev.target.closest("button"); if (!b) return; b.blur();
     if ("suite" in b.dataset) suite();
     if ("rejouer" in b.dataset) { for (const id of ids()) Object.assign(S.J[id], { score: 0, pts: 0 }); S.rep = {}; S.qi = 0; aller("lobby"); }
@@ -170,7 +170,8 @@ function lancerEcran() {
   });
   document.addEventListener("keydown", ev => {
     reveillerSon();
-    if (ev.key == "m") { muet = !muet; volumeFond(parle ? VOLUME * .22 : VOLUME, .1); parle?.g.gain.setTargetAtTime(muet ? 0 : 1, ac.currentTime, .05); }
+    if (ev.target == barre) return;
+    if (ev.key == "m") reglerVolume(volume ? 0 : avantMuet);
     if (ev.key == "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     if (S.ph != "end" && [" ", "Enter", "ArrowRight", "PageDown"].includes(ev.key)) { ev.preventDefault(); if (!ev.repeat) suite(); }
   });
