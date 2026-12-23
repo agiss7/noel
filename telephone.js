@@ -6,7 +6,7 @@ function lancerTelephone(code) {
   const debut = Date.now(), dedans = () => moi && E?.J[moi.id];
 
   function formulaire() {
-    app.innerHTML = `${guirlande()}<form class="entree"><h1>Qui connaît vraiment la famille ?</h1><label for="nom">Ton prénom</label><input id="nom" maxlength="14" autocomplete="given-name" enterkeyhint="go" required value="${esc(moi?.nom ?? "")}">
+    app.innerHTML = `${guirlande()}<form class="entree"><h1>Petit quiz de Noël</h1><label for="nom">Ton prénom</label><input id="nom" maxlength="14" autocomplete="given-name" enterkeyhint="go" required value="${esc(moi?.nom ?? "")}">
       <fieldset><legend>Ton personnage</legend><div class="choix">${PERSOS.map((p, i) => `<label><input type="radio" name="av" value="${i}" ${i == av ? "checked" : ""}>${perso(i)}</label>`).join("")}</div></fieldset><button>Rejoindre</button></form>`;
     app.querySelector("form").onsubmit = e => {
       e.preventDefault();
@@ -56,6 +56,6 @@ function lancerTelephone(code) {
 }
 function demanderCode() {
   document.body.className = "tel"; document.body.dataset.ph = "lobby";
-  document.getElementById("app").innerHTML = `${guirlande()}<form class="entree"><h1>Le quiz de Noël</h1><label for="code">Le code affiché à l'écran</label><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" required><button>C'est parti</button><p>Tu animes ? Ouvre ce lien sur l'ordinateur relié au projecteur.</p></form>`;
+  document.getElementById("app").innerHTML = `${guirlande()}<form class="entree"><h1>Petit quiz de Noël</h1><label for="code">Le code affiché à l'écran</label><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" required><button>C'est parti</button><p>Tu animes ? Ouvre ce lien sur l'ordinateur relié au projecteur.</p></form>`;
   document.querySelector("form").onsubmit = e => { e.preventDefault(); location.hash = document.querySelector("#code").value.trim().toUpperCase(); };
 }

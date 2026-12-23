@@ -93,8 +93,8 @@ function lancerEcran() {
     document.body.dataset.ph = S.ph;
     if (S.ph == "lobby") {
       const qr = qrcode(0, "M"); qr.addData(lien); qr.make();
-      app.innerHTML = `${guirlande()}<section class="accueil"><div class="gauche"><h1>Qui connaît vraiment la famille ?</h1><p class="combien"></p><div class="arrivants"></div></div>
-        <aside class="carte">${noeud()}<div class="qr">${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div><p>Scanne avec ton téléphone</p><p class="code">ou tape le code <b>${S.code}</b><br>sur ${esc((location.host + location.pathname).replace(/\/$/, ""))}</p></aside></section>${bouton("Lancer le quiz")}`;
+      app.innerHTML = `${guirlande()}<section class="accueil"><div class="gauche"><h1>Petit quiz de Noël</h1><p class="combien"></p><div class="arrivants"></div></div>
+        <aside class="carte">${noeud()}<div class="qr">${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div><p>Scanne avec ton téléphone</p><p class="code">ou tape le code <b>${S.code}</b><br>sur ${esc((location.host + location.pathname).replace(/\/$/, ""))}</p></aside></section>${traineau()}${bouton("Lancer le quiz")}`;
       joueurs();
     } else if (S.ph == "ask") {
       app.innerHTML = `<section class="annonce"><p class="numero">Question ${S.qi + 1} sur ${QUESTIONS.length}</p><h1>${esc(Q().q)}</h1></section>`;
